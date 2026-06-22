@@ -169,7 +169,11 @@ namespace Titanis.Msrpc.Msdcom
 			// SCMActivator
 			if (info.Version.MinorVersion >= 6)
 			{
-				var scmClient = new ScmActivatorClient(dcom, host);
+				// COSERVERINFO.pwszName для RemoteCreateInstance должен быть IP цели, а не FQDN:
+				// при активации FQDN-цели сервер отвечает E_FAIL (0x80004005), а null — E_INVALIDARG.
+				string activationName = host;
+				try { var __a = System.Net.Dns.GetHostAddresses(host); if (__a.Length > 0) activationName = __a[0].ToString(); } catch { }
+				var scmClient = new ScmActivatorClient(dcom, activationName);
 				dcom._scmActivator = scmClient;
 				await scmClient.BindToAsync(rpcChannel, false, exporter.Proxy.BoundAuthContext?.AuthContext, exporter.Proxy.BoundAuthContext?.AuthLevel ?? RpcAuthLevel.None, cancellationToken).ConfigureAwait(false);
 			}

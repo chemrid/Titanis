@@ -191,10 +191,14 @@ namespace Titanis.Security.Kerberos
 
 		private List<EncProfile> _encProfiles = new List<EncProfile>()
 		{
-			Singleton.SingleInstance<EncProfile_Aes256CtsHmacSha1_96>(),
-			Singleton.SingleInstance<EncProfile_Aes128CtsHmacSha1_96>(),
+			// RC4-HMAC первым: Windows RPCSS по DCOM принимает RFC-1964 wrap-токен (как impacket),
+			// а AES CFX-токен (0x0404/0x0504) этот сервер отвергает (bind invalid_checksum /
+			// RPC_S_SEC_PKG_ERROR 0x721). Порядок etype в AS-REQ задаётся именно этим списком
+			// (см. GetETypes). Разбор: trustedsec/Titanis issue по AES CFX-токенам для MS-RPCE.
 			Singleton.SingleInstance<Rc4Hmac>(),
 			Singleton.SingleInstance<Rc4HmacExp>(),
+			Singleton.SingleInstance<EncProfile_Aes256CtsHmacSha1_96>(),
+			Singleton.SingleInstance<EncProfile_Aes128CtsHmacSha1_96>(),
 			Singleton.SingleInstance<EncProfile_DesCbcMd5>(),
 		};
 
